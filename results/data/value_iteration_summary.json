@@ -1,0 +1,34 @@
+{
+ "vi_quadratic": {
+  "iterations": 207,
+  "residual": 9.932151812108714e-07,
+  "time_s": 0.06348204612731934
+ },
+ "from_rest_quadratic": {
+  "success": true,
+  "t_reach": 1.7000000000000002,
+  "max_tau": 3.0,
+  "max_omega": 5.862869983883416,
+  "cost": 1894.5599111720778
+ },
+ "coverage_quadratic": {
+  "success": 1.0,
+  "t_reach_max": 2.85
+ },
+ "vi_min_time": {
+  "iterations": 80,
+  "residual": 9.99863150497049e-07,
+  "time_s": 0.03464198112487793
+ },
+ "from_rest_min_time": {
+  "success": true,
+  "t_reach": 1.5,
+  "max_tau": 3.0,
+  "max_omega": 6.532996838455461,
+  "cost": 1988.5381523302738
+ },
+ "coverage_min_time": {
+  "success": 0.9827450980392157,
+  "t_reach_max": 1.8
+ }
+}

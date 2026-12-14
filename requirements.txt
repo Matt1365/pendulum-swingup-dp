@@ -1,0 +1,8 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+pytest>=7
+# figures and animations only
+pyvista>=0.43
+imageio[ffmpeg]>=2.31
+pillow>=10
