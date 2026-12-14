@@ -43,6 +43,8 @@ The requirements, their verification method and the status of every controller a
 | REQ-04 | global: success from ≥ 99 % of all grid initial states |
 | REQ-05 | robust: ≥ 95 % success with m ±20 %, l ±10 %, friction, encoder quantisation and noise |
 | REQ-06/07/08 | converged value iteration; decision < 5 ms; verified derivatives |
+| REQ-09 | back upright after any push up to ±3 N m s (±12 rad/s) in **either direction** |
+| REQ-10 | swing-up to both sides; back upright within 3 s after being pulled down by hand and released |
 
 ## Methods
 
@@ -114,11 +116,36 @@ Findings:
 5. **Grid resolution.** Refining the grid to 100 × 101 and 200 × 201 lowers the cost by 3 % and 4 %
    at 5× and 250× the computation; the encoder-resolution grid is sufficient.
 
+### Both directions, pushes and a hand that pulls it down
+
+![Swing-up, pushes in both directions, pulled down by hand and released](media/push_recovery.gif)
+
+The controller must work whichever way the pendulum moves and whatever pushes it. All runs below use a
+plant with joint friction (0.05 N m s, not in the design model), encoder quantisation and noise.
+
+- **Both directions.** From θ₀ = +0.1 rad the pendulum swings up over one side, from −0.1 rad over the
+  other — mirror-image trajectories, both upright after 1.8 s.
+- **Pushes while upright** (impulse J, Δθ̇ = 4 J rad/s), from −3 to +3 N m s in steps of 0.125. Small
+  pushes are caught locally; larger ones knock the pendulum over or down — it then falls through the
+  bottom or goes round, and the policy swings it up again. **VI + EKF recovers from every push in both
+  directions (±3 N m s, ±12 rad/s) within 2.75 s.** The usual balancing controller (LQR alone) catches
+  only pushes up to ±0.5 N m s: a medium push leaves the pendulum just short of the top, it falls back
+  and the LQR cannot swing it up again.
+- **Pulled down by hand.** A hand (spring–damper towards the hanging position, up to 25 N m) holds the
+  pendulum down for 2 s; after release the controller swings it up again in 1.65 s.
+
+![Push recovery map](results/figures/push_recovery_map.png)
+
+![Scenario: height of the mass, direction of rotation, motor and external torque](results/figures/disturbance_scenario.png)
+
+![Swing-up to both sides](results/figures/swing_up_both_directions.png)
+
 | Animation | Shows |
 | --- | --- |
 | [`swingup_value_iteration`](media/swingup_value_iteration.gif) | value-iteration swing-up, nominal |
 | [`swingup_ddp_tvlqr`](media/swingup_ddp_tvlqr.gif) | control-limited DDP tracked by TVLQR |
 | [`swingup_final_mass_plus20`](media/swingup_final_mass_plus20.gif) | final architecture with 20 % more mass, encoder and noise |
+| [`push_recovery`](media/push_recovery.gif) | swing-up to the other side, pushes in both directions, pulled down by hand and released |
 
 Each animation is rendered frame by frame from the simulated states; the states and torques behind
 it are stored next to it (`media/*_data.csv`), and an MP4 at full resolution is provided as well.
@@ -127,8 +154,10 @@ it are stored next to it (`media/*_data.csv`), and an MP4 at full resolution is 
 
 ```
 pendulum_dp/   model.py (dynamics, RK4 plant), value_iteration.py, ddp.py (DDP, control-limited DDP,
-               TVLQR), lqr.py, estimator.py (EKF), simulate.py (closed loop, metrics), viz.py
-scripts/       run_all.py — reproduces every number, figure, animation and REQUIREMENTS.md
+               TVLQR), lqr.py, estimator.py (EKF), simulate.py (closed loop, metrics, disturbances),
+               pushes.py (pushes, hand, recovery map), viz.py
+scripts/       run_all.py — reproduces every number, figure, animation and REQUIREMENTS.md;
+               study_value_iteration.py, study_disturbances.py — the individual studies
 tests/         pytest suite (derivatives, interpolation, convergence, limits, requirements)
 results/       data (summary.json, value functions, Monte Carlo) and figures
 media/         animations (GIF, MP4) with their data
@@ -140,7 +169,7 @@ report/        technical report (Word)
 ```bash
 pip install -r requirements.txt
 pytest -q
-python scripts/run_all.py          # about 5 minutes on two cores; --no-video skips the animations
+python scripts/run_all.py          # about 10 minutes on two cores; --no-video skips the animations
 ```
 
 ## References

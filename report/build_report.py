@@ -74,7 +74,9 @@ def build(d, s):
              ["REQ-05", "≥ 95 % success with m ±20 %, l ±10 %, friction, encoder and noise", "Monte Carlo, 200 trials"],
              ["REQ-06", "value iteration converged, residual < 10⁻⁶", "solver output"],
              ["REQ-07", "one control decision < 5 ms", "timing"],
-             ["REQ-08", "analytic DDP derivatives equal finite differences (< 10⁻⁶)", "unit test"]],
+             ["REQ-08", "analytic DDP derivatives equal finite differences (< 10⁻⁶)", "unit test"],
+             ["REQ-09", "back upright after any push up to ±3 N m s in either direction", "push sweep, 49 impulses"],
+             ["REQ-10", "swing-up to both sides; upright within 3 s after being pulled down and released", "scenario"]],
             "Requirements and their verification.", "req", widths=[1100, 5300, 2670])
 
     d.chapter("3 Methods")
@@ -181,6 +183,46 @@ def build(d, s):
     d.p(f"Refining the grid ({{T:res}}) lowers the cost of the swing-up by 3 % and 4 % at 5 and 250 times the "
         f"computation; the encoder-resolution grid is adequate. One control decision takes "
         f"{s['policy_eval_ms']:.2f} ms, far below the 50 ms period (REQ-07).")
+    dist = s["disturbances"]
+    rm = dist["recovery_map"]
+    d.h2("4.6 Both directions and disturbance rejection")
+    d.p("A controller that works only in the direction it happened to be tested in, and only without "
+        "disturbances, is not finished. Three further tests use a plant with joint friction of 0.05 N m s, which "
+        "the design model does not contain, together with the encoder and noise models of section 4.4.")
+    d.fig("results/figures/swing_up_both_directions.png",
+          "Swing-up from θ₀ = +0.1 rad and −0.1 rad: mirror-image trajectories over opposite sides.", "both",
+          width=560)
+    d.p("Started slightly to one side or the other, the pendulum swings up over the corresponding side "
+        "({F:both}); the trajectories are mirror images and both reach the top after 1.8 s, which confirms that "
+        "the value function and the controller are symmetric. Pushes are then applied while the pendulum is "
+        "balanced: an external torque acting for 0.1 s with an angular impulse J between −3 and +3 N m s, "
+        "i.e. a change of angular velocity of up to ±12 rad/s, unknown to the controller and the filter.")
+    d.fig("results/figures/push_recovery_map.png",
+          "Outcome of a push while upright as a function of its impulse, for three controllers (top), and the "
+          "time back to upright (bottom).", "pushmap", width=580)
+    d.p(f"Small pushes, up to about ±0.6 N m s, are absorbed without the pendulum leaving the upper half plane "
+        f"({{F:pushmap}}). Larger pushes knock it over: depending on the impulse it falls back through the "
+        f"bottom or is carried round, and the global policy swings it up again. The value-iteration controller "
+        f"with the filter recovers from every push in both directions up to ±{rm['VI + EKF']['largest_recovered_impulse_Nms']:.0f} N m s "
+        f"within {rm['VI + EKF']['max_recovery_time_s']:.2f} s. The LQR balancing controller alone recovers "
+        f"only up to ±{rm['LQR only (balancing controller)']['largest_recovered_impulse_Nms']:.1f} N m s: a medium push leaves the "
+        "pendulum with slightly less energy than the top requires once friction has acted, it falls back, and "
+        "a linear controller cannot pump energy. Very large pushes are again caught by the LQR only because "
+        "they carry the pendulum all the way round to the top.")
+    d.fig("results/figures/disturbance_scenario.png",
+          "A 21 s scenario on the realistic plant: swing-up, a small push, a push in the opposite direction, a "
+          "large push, and a hand that pulls the pendulum down for 2 s. Height of the mass, unwrapped angle "
+          "(sign shows the direction of rotation), motor torque and external torque.", "scen", width=580)
+    d.p(f"The scenario of {{F:scen}} strings the cases together. The push of −1.0 N m s, opposite to the "
+        "previous swing-up direction, makes the pendulum fall through the bottom and come up on the other side; "
+        "the push of +2.0 N m s turns it back the other way; the hand, modelled as a spring–damper towards the "
+        "hanging position with up to 25 N m, holds the pendulum down against the motor for two seconds. After "
+        f"release the controller swings it up again in {dist['scenario']['VI + EKF']['t_upright_after_release']:.2f} s. "
+        "The angle trace shows the direction of rotation changing between the events: the controller is "
+        "indifferent to which side it uses, because both lead to the same upright state.")
+    d.fig("media/push_recovery.gif",
+          "Animation of the scenario of the previous figure, rendered from the simulated states; the orange "
+          "arrow shows the external force on the mass.", "pushanim", width=560)
     d.fig("media/swingup_final_mass_plus20.gif",
           "The final architecture (value iteration + EKF + LQR) swinging up a pendulum with 20 % more mass, "
           "friction, encoder quantisation and noise. Left: 3D view rendered from the simulated states; "
@@ -205,6 +247,9 @@ def build(d, s):
         "Testing on the continuous plant with a real encoder model, not on the design model, exposed the "
         "dominant problem: the angle resolution is coarser than the goal tolerance. State estimation, not a "
         "better optimiser, fixed it.",
+        "The global policy recovers from pushes of up to ±3 N m s in both directions and from being pulled down "
+        "by hand, because every state has a value; the balancing controller alone loses the pendulum after a "
+        "push of 0.75 N m s.",
         "Local trajectory optimisation is elegant and fast but brittle under model error for an "
         "energy-pumping task; a global policy or re-planning is needed. Report R3 returns to this point with "
         "model predictive control, which re-plans at every step.",
@@ -240,6 +285,8 @@ def main():
             "±10 % length, friction, encoder quantisation and noise shows that the angle resolution of the "
             "encoder — coarser than the goal tolerance — limits the first design to 77.5 % success; an extended "
             "Kalman filter raises it to 99.5 %. A minimum-time policy needs an LQR balancing controller (96 %). "
+            "The final controller swings up to either side and recovers from pushes of up to ±3 N m s in both "
+            "directions and from being pulled down by hand; LQR alone recovers only up to ±0.5 N m s. "
             "The DDP trajectory, optimal for the nominal model, reaches only 62.5 % because a fixed energy-"
             "pumping plan cannot adapt to a heavier pendulum.",
         ],

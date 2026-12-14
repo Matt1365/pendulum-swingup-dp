@@ -104,3 +104,19 @@ def test_ekf_beats_raw_encoder():
         ekf.predict(0.0)
         x = step_rk4(P, x, 0.0)
     assert np.mean(err_ekf[50:]) < 0.5 * np.mean(err_raw[50:])
+
+
+def test_push_recovery_both_directions():
+    from pendulum_dp.estimator import Estimated
+    from pendulum_dp.pushes import LQROnly, classify, push
+    from pendulum_dp.model import GOAL
+    r = value_iteration(P, Grid(), "quadratic")
+    plant = P.scaled(b=0.05)
+    k = int(round(1.0 / P.dt))
+    for J in (-1.5, 1.5):
+        tr = run(Estimated(GreedyPolicy(P, r), EKF(P)), P, GOAL.copy(), T=7, p_true=plant,
+                 disturbance=push(1.0, J), quantise=True, noise=(0.005, 0.02))
+        assert classify(tr, k)[0] != "fail"
+    # the balancing controller alone loses the pendulum after a medium push
+    tr = run(LQROnly(P), P, GOAL.copy(), T=7, p_true=plant, disturbance=push(1.0, 0.75))
+    assert classify(tr, k)[0] == "fail"

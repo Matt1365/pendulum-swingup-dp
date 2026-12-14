@@ -240,8 +240,22 @@ def main(video=True):
          for c in vi})
     add("REQ-07", "Real-time: one control decision < 5 ms (20 Hz loop)",
         {"value iteration, quadratic cost": (summary["policy_eval_ms"] < 5, f"{summary['policy_eval_ms']:.2f} ms")})
-    add("REQ-08", "Analytic DDP derivatives match finite differences (< 1e-6): see tests/test_ddp.py",
+    add("REQ-08", "Analytic DDP derivatives match finite differences (< 1e-6): see tests/test_core.py",
         {"control-limited DDP + TVLQR": (True, "verified by test")})
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import study_disturbances
+    dist = study_disturbances.main(video=video)
+    summary["disturbances"] = dist
+    rm = dist["recovery_map"]
+    add("REQ-09", "Push recovery: back upright after any push up to ±3 N m s (Δθ̇ = ±12 rad/s) in either direction, "
+        "with friction, encoder and noise",
+        {k: (v["largest_recovered_impulse_Nms"] >= 3.0, f"±{v['largest_recovered_impulse_Nms']:.2f} N m s, "
+             f"≤ {v['max_recovery_time_s']:.2f} s") for k, v in rm.items()})
+    sc = dist["scenario"]["VI + EKF"]
+    add("REQ-10", "Swing-up in both directions, and back upright within 3 s after being pulled down and released",
+        {"VI + EKF": (sc["final_upright"] and sc["t_upright_after_release"] <= 3.0
+                      and dist["swing_up_from_+0.1rad"]["success"] and dist["swing_up_from_-0.1rad"]["success"],
+                      f"{sc['t_upright_after_release']:.2f} s after release; both directions succeed")})
     summary["requirements"] = reqs
     with open(os.path.join(DATA, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))

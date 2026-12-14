@@ -23,6 +23,7 @@ class Trace:
     max_tau: float
     max_omega: float
     cost: float
+    D: np.ndarray = None     # external disturbance torque per control step [N m]
 
 
 def measure(x, rng=None, quantise=False, noise=(0.0, 0.0)):
@@ -50,12 +51,16 @@ def reach_time(t, X, hold=HOLD_TIME):
 
 
 def run(policy, p_design: PendulumParams, x0, T=6.0, p_true: PendulumParams = None, quantise=False,
-        noise=(0.0, 0.0), seed=0):
+        noise=(0.0, 0.0), seed=0, disturbance=None):
+    """Closed loop on the continuous plant. disturbance(t, x) is an external torque [N m] acting on the
+    pendulum (a push or a hand); it is evaluated at the middle of each control step with the state at its
+    start, is not limited by the motor and is unknown to the controller and the estimator."""
     p_true = p_design if p_true is None else p_true
     rng = np.random.default_rng(seed)
     n = int(round(T / p_design.dt))
     X = np.zeros((n + 1, 2))
     U = np.zeros(n)
+    D = np.zeros(n)
     X[0] = x0
     if hasattr(policy, "reset"):
         policy.reset()
@@ -63,11 +68,13 @@ def run(policy, p_design: PendulumParams, x0, T=6.0, p_true: PendulumParams = No
         y = measure(X[k], rng, quantise, noise)
         y[0] = wrap(y[0])
         U[k] = np.clip(policy(y), -p_design.tau_max, p_design.tau_max)
-        X[k + 1] = step_rk4(p_true, X[k], U[k], dt=p_design.dt)
+        if disturbance is not None:
+            D[k] = disturbance((k + 0.5) * p_design.dt, X[k])
+        X[k + 1] = step_rk4(p_true, X[k], U[k] + D[k], dt=p_design.dt)
     t = np.arange(n + 1) * p_design.dt
     tr = reach_time(t, X)
     cost = float(np.sum(COSTS["quadratic"](X[:-1], U)))
-    return Trace(t, X, U, not np.isnan(tr), tr, float(np.abs(U).max()), float(np.abs(X[:, 1]).max()), cost)
+    return Trace(t, X, U, not np.isnan(tr), tr, float(np.abs(U).max()), float(np.abs(X[:, 1]).max()), cost, D)
 
 
 def batch_greedy(p: PendulumParams, res: VIResult, X):

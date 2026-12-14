@@ -1,0 +1,51 @@
+{
+ "plant": {
+  "friction": 0.05,
+  "encoder": true,
+  "noise": [
+   0.005,
+   0.02
+  ]
+ },
+ "swing_up_from_+0.1rad": {
+  "success": true,
+  "t_reach": 1.8,
+  "final_angle_deg": -178.91844201192944
+ },
+ "swing_up_from_-0.1rad": {
+  "success": true,
+  "t_reach": 1.8,
+  "final_angle_deg": 176.95396593177495
+ },
+ "recovery_map": {
+  "LQR only (balancing controller)": {
+   "largest_recovered_impulse_Nms": 0.5,
+   "share_recovered": 0.8367346938775511,
+   "max_recovery_time_s": 2.6500000000000004
+  },
+  "VI + EKF": {
+   "largest_recovered_impulse_Nms": 3.0,
+   "share_recovered": 1.0,
+   "max_recovery_time_s": 2.75
+  },
+  "VI + EKF + LQR": {
+   "largest_recovered_impulse_Nms": 3.0,
+   "share_recovered": 1.0,
+   "max_recovery_time_s": 2.25
+  }
+ },
+ "scenario": {
+  "VI + EKF": {
+   "final_upright": true,
+   "t_upright_after_release": 1.6500000000000021,
+   "upright_3s_after_each_event": {
+    "5.0": true,
+    "8.0": true,
+    "11.0": true
+   }
+  },
+  "LQR only": {
+   "final_upright": false
+  }
+ }
+}
