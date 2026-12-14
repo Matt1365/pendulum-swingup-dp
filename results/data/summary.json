@@ -1,0 +1,327 @@
+{
+ "params": {
+  "m": 1.0,
+  "l": 0.5,
+  "g": 9.81,
+  "b": 0.0,
+  "tau_max": 3.0,
+  "v_max": 10.0,
+  "dt": 0.05
+ },
+ "grid": {
+  "n_theta": 50,
+  "d_omega": 0.4,
+  "d_tau": 0.75
+ },
+ "vi_quadratic": {
+  "iterations": 207,
+  "residual": 9.932151812108714e-07,
+  "time_s": 0.06802797317504883
+ },
+ "vi_min_time": {
+  "iterations": 80,
+  "residual": 9.99863150497049e-07,
+  "time_s": 0.02831411361694336
+ },
+ "coverage_quadratic": {
+  "success": 1.0,
+  "t_reach_max": 2.85,
+  "t_reach_mean": 1.1386274509803922,
+  "velocity_violation_share": 0.038431372549019606
+ },
+ "coverage_min_time": {
+  "success": 0.9827450980392157,
+  "t_reach_max": 1.8,
+  "t_reach_mean": 0.8575418994413407,
+  "velocity_violation_share": 0.02980392156862745
+ },
+ "ddp": {
+  "DDP, no torque limit": {
+   "iterations": 87,
+   "converged": true,
+   "time_s": 0.33837223052978516,
+   "max_abs_torque": 22.05407252782602,
+   "final_state": [
+    3.141583491900814,
+    8.003741434311507e-07
+   ]
+  },
+  "control-limited DDP + TVLQR": {
+   "iterations": 92,
+   "converged": true,
+   "time_s": 3.3460302352905273,
+   "max_abs_torque": 2.7,
+   "final_state": [
+    3.1412047215721466,
+    2.3939574605621035e-05
+   ]
+  }
+ },
+ "nominal": {
+  "value iteration, quadratic cost": {
+   "success": true,
+   "t_reach": 1.7000000000000002,
+   "max_tau": 3.0,
+   "max_omega": 5.862869983883416,
+   "cost": 1894.5599111720778
+  },
+  "value iteration, minimum time": {
+   "success": true,
+   "t_reach": 1.5,
+   "max_tau": 3.0,
+   "max_omega": 6.532996838455461,
+   "cost": 1988.5381523302738
+  },
+  "control-limited DDP + TVLQR": {
+   "success": true,
+   "t_reach": 2.3000000000000003,
+   "max_tau": 2.7000000041273555,
+   "max_omega": 4.812964655954673,
+   "cost": 1913.834572583773
+  },
+  "VI quadratic + EKF + LQR": {
+   "success": true,
+   "t_reach": 1.7000000000000002,
+   "max_tau": 3.0,
+   "max_omega": 5.862869983883416,
+   "cost": 1892.4883556830155
+  },
+  "VI min-time + EKF + LQR": {
+   "success": true,
+   "t_reach": 1.5,
+   "max_tau": 3.0,
+   "max_omega": 6.532996838455461,
+   "cost": 1986.0300021371045
+  }
+ },
+ "monte_carlo": {
+  "VI quadratic, raw encoder": {
+   "success": 0.775,
+   "t_reach_median": 1.85,
+   "t_reach_p95": 3.6
+  },
+  "VI quadratic + EKF": {
+   "success": 0.995,
+   "t_reach_median": 1.7000000000000002,
+   "t_reach_p95": 3.1500000000000004
+  },
+  "VI quadratic + EKF + LQR": {
+   "success": 0.955,
+   "t_reach_median": 1.7000000000000002,
+   "t_reach_p95": 3.0
+  },
+  "VI min-time, raw encoder": {
+   "success": 0.045,
+   "t_reach_median": 3.7,
+   "t_reach_p95": 3.95
+  },
+  "VI min-time + EKF + LQR": {
+   "success": 0.96,
+   "t_reach_median": 1.5,
+   "t_reach_p95": 1.85
+  },
+  "DDP + TVLQR, raw encoder": {
+   "success": 0.625,
+   "t_reach_median": 2.35,
+   "t_reach_p95": 3.5499999999999994
+  },
+  "DDP + TVLQR + EKF": {
+   "success": 0.425,
+   "t_reach_median": 2.2,
+   "t_reach_p95": 2.45
+  }
+ },
+ "resolution_study": [
+  {
+   "grid": "50 \u00d7 51",
+   "actions": 9,
+   "vi_time_s": 0.06183886528015137,
+   "iterations": 207,
+   "t_reach": 1.7000000000000002,
+   "cost": 1894.5599111720778
+  },
+  {
+   "grid": "100 \u00d7 101",
+   "actions": 17,
+   "vi_time_s": 0.305004358291626,
+   "iterations": 145,
+   "t_reach": 1.7000000000000002,
+   "cost": 1834.167714970643
+  },
+  {
+   "grid": "200 \u00d7 201",
+   "actions": 33,
+   "vi_time_s": 21.656075477600098,
+   "iterations": 705,
+   "t_reach": 1.75,
+   "cost": 1812.6260576670695
+  }
+ ],
+ "policy_eval_ms": 0.06255797600010737,
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "requirement": "Torque never exceeds |\u03c4| \u2264 3 N m",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "3.00 N m"
+    ],
+    "value iteration, minimum time": [
+     true,
+     "3.00 N m"
+    ],
+    "control-limited DDP + TVLQR": [
+     true,
+     "2.70 N m"
+    ],
+    "VI quadratic + EKF + LQR": [
+     true,
+     "3.00 N m"
+    ],
+    "VI min-time + EKF + LQR": [
+     true,
+     "3.00 N m"
+    ]
+   }
+  },
+  {
+   "id": "REQ-02",
+   "requirement": "Velocity stays within |\u03b8\u0307| \u2264 10 rad/s during the swing-up from rest",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "5.86 rad/s"
+    ],
+    "value iteration, minimum time": [
+     true,
+     "6.53 rad/s"
+    ],
+    "control-limited DDP + TVLQR": [
+     true,
+     "4.81 rad/s"
+    ],
+    "VI quadratic + EKF + LQR": [
+     true,
+     "5.86 rad/s"
+    ],
+    "VI min-time + EKF + LQR": [
+     true,
+     "6.53 rad/s"
+    ]
+   }
+  },
+  {
+   "id": "REQ-03",
+   "requirement": "From rest, upright (|\u03b8\u2212\u03c0| < 0.1 rad, |\u03b8\u0307| < 0.5 rad/s) within 3 s and held \u2265 2 s",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "1.70 s"
+    ],
+    "value iteration, minimum time": [
+     true,
+     "1.50 s"
+    ],
+    "control-limited DDP + TVLQR": [
+     true,
+     "2.30 s"
+    ],
+    "VI quadratic + EKF + LQR": [
+     true,
+     "1.70 s"
+    ],
+    "VI min-time + EKF + LQR": [
+     true,
+     "1.50 s"
+    ]
+   }
+  },
+  {
+   "id": "REQ-04",
+   "requirement": "Global: success from \u2265 99 % of grid initial states within 6 s (value iteration only)",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "100.0 %"
+    ],
+    "value iteration, minimum time": [
+     false,
+     "98.3 %"
+    ],
+    "control-limited DDP + TVLQR": [
+     null,
+     "local method, not applicable"
+    ]
+   }
+  },
+  {
+   "id": "REQ-05",
+   "requirement": "Robust: \u2265 95 % success under m \u00b120 %, l \u00b110 %, friction, encoder quantisation and noise",
+   "results": {
+    "VI quadratic, raw encoder": [
+     false,
+     "77.5 %"
+    ],
+    "VI quadratic + EKF": [
+     true,
+     "99.5 %"
+    ],
+    "VI quadratic + EKF + LQR": [
+     true,
+     "95.5 %"
+    ],
+    "VI min-time, raw encoder": [
+     false,
+     "4.5 %"
+    ],
+    "VI min-time + EKF + LQR": [
+     true,
+     "96.0 %"
+    ],
+    "DDP + TVLQR, raw encoder": [
+     false,
+     "62.5 %"
+    ],
+    "DDP + TVLQR + EKF": [
+     false,
+     "42.5 %"
+    ]
+   }
+  },
+  {
+   "id": "REQ-06",
+   "requirement": "Value iteration converged (Bellman residual < 1e-6)",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "9.9e-07 after 207 it."
+    ],
+    "value iteration, minimum time": [
+     true,
+     "1.0e-06 after 80 it."
+    ]
+   }
+  },
+  {
+   "id": "REQ-07",
+   "requirement": "Real-time: one control decision < 5 ms (20 Hz loop)",
+   "results": {
+    "value iteration, quadratic cost": [
+     true,
+     "0.06 ms"
+    ]
+   }
+  },
+  {
+   "id": "REQ-08",
+   "requirement": "Analytic DDP derivatives match finite differences (< 1e-6): see tests/test_ddp.py",
+   "results": {
+    "control-limited DDP + TVLQR": [
+     true,
+     "verified by test"
+    ]
+   }
+  }
+ ]
+}
